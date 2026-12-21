@@ -375,4 +375,192 @@ Cada participante aplica o revierte su cambio según la decisión, libera sus re
 {\footnotesize Fuente: material del docente de la semana 4, pp.~7--8 del PDF (pp.~68--69 impresas), fases de 2PC y bloqueo ante caída del coordinador.}
 \end{respuesta}
 
+
+\clearpage
+\section*{\color{uteqBlue}Pregunta 3 \normalsize\color{uteqMid}(seguridad y confiabilidad)}
+
+\begin{casoBox}[Alcance del ejercicio]
+Aplico los controles a las tabletas, al portal y a los servicios internos de AguaClara. Los objetivos de servicio son propuestas para el ejercicio. Su cumplimiento se tendría que comprobar con mediciones.
+\end{casoBox}
+
+\begin{respuesta}[a -- Amenazas y controles]
+{\small
+\begin{tabularx}{\linewidth}{@{}L{3.5cm}YY@{}}
+\toprule
+\textbf{Amenaza} & \textbf{Impacto en AguaClara} & \textbf{Control} \\
+\midrule
+Suplantación de un lecturista &
+Una tableta perdida podría usarse para enviar lecturas ajenas. &
+Cuenta individual para cada uno de los 12 lecturistas, revocación del acceso y validación en S1 de los medidores asignados a la cuenta. \\
+Modificación o repetición de registros &
+Un reenvío después de un corte podría duplicar una lectura. Una confirmación de pago falsa podría reducir indebidamente la deuda. &
+HTTPS, identificador estable por lectura y validación de la confirmación por el canal autenticado de la pasarela. Verificar referencia, monto y moneda antes de aplicar el pago una sola vez. \\
+Divulgación de deuda y datos personales &
+Un ciudadano podría consultar la planilla de otro. &
+Comprobar en cada consulta que la cuenta tiene acceso a la planilla. Limitar los datos devueltos y excluir credenciales y datos de tarjeta de los registros operativos. \\
+Repudio de cambios &
+Una corrección de lectura podría originar un reclamo sobre la planilla. &
+Registrar quién corrigió, qué valor cambió y cuándo, con acceso restringido al historial. \\
+Agotamiento de recursos &
+El tráfico del 1 al 5 podría volver a bloquear las cargas de las tabletas. &
+Entradas separadas en S1 y S2, límites de solicitudes y grupos de conexiones separados. Medir las peticiones limitadas para revisar la capacidad durante el vencimiento. \\
+Elevación de privilegios &
+Un trabajador de SMS con permisos excesivos podría modificar deudas. &
+Identidades separadas por servicio. El trabajador solo consume su cola y accede al proveedor SMS. Las bases quedan en redes de datos locales. \\
+\bottomrule
+\end{tabularx}}
+
+{\footnotesize Referencia del docente: material de la semana 3, p.~1 del PDF, modelo STRIDE.}
+\end{respuesta}
+
+\begin{respuesta}[b -- Respuesta ante fallos]
+\textbf{Tableta sin señal.} Durante un corte de 15 a 60 minutos, la tableta conserva las lecturas pendientes en almacenamiento local protegido. Las reenvía por lotes cuando regresa la señal y las da por sincronizadas al recibir confirmación de que S1 las guardó. Si S1 se detiene, mantiene el mismo flujo de captura local.
+
+\textbf{Pasarela o SMS indisponibles.} La orden de pago entra en la cola y el portal muestra el estado pendiente. El trabajador limita la espera de cada llamada y espacia los reintentos. Si se desconoce el resultado de un cobro, consulta a la pasarela por la referencia antes de decidir si procede otro intento. El aviso SMS se reintenta aparte, con un límite de intentos y registro para revisión.
+
+\textbf{Caída de S3 o de un disco.} Si RabbitMQ se detiene, las bandejas de salida conservan los mensajes y los publican cuando vuelve. Los consumidores confirman la recepción después de guardar el resultado. Para la pérdida de un disco, se hacen respaldos fuera del servidor afectado y se ensaya su restauración. Los volúmenes locales por sí solos cubren el reinicio del contenedor. Si queda un cierre 2PC preparado, se recupera la decisión persistida según P2 antes de aplicar cambios.
+
+{\footnotesize Referencias del docente: material de la semana 3, pp.~9 y 14 del PDF (pp.~56 y 61 impresas), tolerancia a fallos, y guía de la semana 8 sobre RabbitMQ, pp.~11--12 del PDF, confirmación y bandeja de salida.}
+\end{respuesta}
+
+\begin{respuesta}[c -- SLA propuesto]
+\textbf{Ingreso de lecturas (S1): 99,9\,\% mensual.} Una sonda externa con una cuenta y un medidor de prueba comprueba cada minuto que el servicio puede recibir una lectura y confirmar su persistencia. Un mes de 30 días tiene 43\,200 minutos, por lo que el límite es de 43,2 minutos de indisponibilidad. El corte de señal de una tableta rural se registra aparte como demora de sincronización. Una caída del servicio de ingreso cuenta en el SLA.
+
+\textbf{Consulta de deuda (S2): 99,5\,\% mensual.} Una segunda sonda prueba la consulta con una cuenta autorizada. El presupuesto de indisponibilidad es de 216 minutos en un mes de 30 días. Una actualización que deja el portal fuera de servicio consume ese presupuesto. Se revisan aparte los resultados del 1 al 5 porque el promedio mensual podría ocultar el problema en esos días.
+
+\textbf{Seguimiento.} AguaClara revisa mensualmente los minutos fallidos por servicio. Si supera un límite, registra el incumplimiento y acuerda medidas correctivas. Los tiempos de confirmación de pagos y la antigüedad de las lecturas pendientes se observan por separado. La espera de la pasarela puede llegar a 25 s y su confirmación no forma parte de la disponibilidad de la consulta de deuda.
+
+\textbf{Comparación externa.} La tabla de disponibilidad de Google SRE coincide con los 43,2 minutos para 99,9\,\% y los 216 minutos para 99,5\,\% en 30 días. Como el tráfico de AguaClara aumenta del 1 al 5, complementaría la medición por minutos con el porcentaje de consultas válidas que fallan en esos días. Así se detectan fallos parciales que una sonda puede pasar por alto. \href{https://sre.google/sre-book/availability-table/}{Google SRE, Availability Table}.
+
+{\footnotesize Referencia del docente: material de la semana 3, pp.~12--14 del PDF (pp.~59--61 impresas), definición y cálculo de SLA.}
+\end{respuesta}
+
+\clearpage
+\section*{\color{uteqBlue}Pregunta 4 \normalsize\color{uteqMid}(protocolos y APIs)}
+
+\begin{respuesta}[a -- Protocolos por interacción]
+{\small
+\begin{tabularx}{\linewidth}{@{}L{2.9cm}Y@{}}
+\toprule
+\textbf{Opción} & \textbf{Decisión en AguaClara} \\
+\midrule
+HTTP/REST & Lo uso para consultar deuda, solicitar el cobro y revisar su estado. Las tabletas también usan REST cuando recuperan señal y pueden volver a intentar el envío por lectura. \\
+WebSocket & Podría actualizar el estado del cobro en pantalla mediante una conexión abierta. Para una espera de hasta 25 s basta consultar temporalmente el estado. En las tabletas, una conexión abierta se interrumpiría con los cortes rurales. \\
+gRPC & Podría servir para llamadas internas con contratos tipados si se separaran Portal y Planillas. En P1 ambos quedan en el núcleo y los flujos entre procesos que pueden esperar ya usan RabbitMQ. \\
+GraphQL & Podría combinar deuda, historial y pagos en consultas configurables. Para el portal actual, las consultas están acotadas y los recursos REST permiten controlar por separado los accesos y la carga del 1 al 5. \\
+\bottomrule
+\end{tabularx}}
+
+{\footnotesize Referencia del docente: material de la semana 6, pp.~1 y 17--18 del PDF (pp.~104--105 impresas para la comparación REST/gRPC).}
+\end{respuesta}
+
+\begin{respuesta}[b.1 -- Contrato del portal]
+\textbf{Consulta de deuda.} La planilla visible se consulta directamente al núcleo. Si pertenece a otra cuenta, la API devuelve 404, igual que para una planilla inexistente.
+
+\textbf{Solicitud de pago.} El núcleo calcula el importe a partir de la planilla. Después de guardar la solicitud y su aviso pendiente en PostgreSQL, devuelve 202 y la ubicación donde consultar el pago. El cliente conserva la clave de idempotencia al reintentar. Repetir la misma solicitud recupera el mismo pago. Reutilizar la clave con otra planilla devuelve 409. El núcleo también impide que dos solicitudes distintas abran cobros simultáneos para la misma planilla.
+
+\textbf{Comparación externa.} El RFC 9110 permite responder 202 cuando el cobro fue aceptado para procesamiento y todavía está pendiente. En AguaClara, el cuerpo devuelve el estado del pago y \texttt{Location} indica dónde consultarlo durante la espera. OpenAPI describe esa respuesta, el encabezado y la autenticación del contrato. \href{https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3}{RFC 9110, sección 15.3.3}. \href{https://spec.openapis.org/oas/v3.0.3}{OpenAPI Specification 3.0.3}.
+
+\textbf{Seguimiento.} El pago queda pendiente mientras el trabajador realiza el cobro o verifica un resultado incierto. El estado \texttt{confirmado} se publica cuando el núcleo aplica el pago a la deuda. El envío de SMS se procesa después.
+\end{respuesta}
+
+\begin{respuesta}[b.2 -- OpenAPI 3.0.3]
+{\footnotesize
+\begin{verbatim}
+openapi: 3.0.3
+info: {title: AguaClara - Portal ciudadano, version: 1.0.0}
+servers: [{url: /api/v1}]
+security: [{sesion: []}]
+paths:
+  /planillas/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      responses:
+        '200':
+          description: Deuda de la planilla
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, saldoCentavos, moneda]
+                properties:
+                  id: {type: string}
+                  saldoCentavos: {type: integer, minimum: 0}
+                  moneda: {type: string, example: USD}
+        '401': {description: Sin sesión válida}
+        '404': {description: Planilla no disponible para la cuenta}
+        '503': {description: Consulta temporalmente indisponible}
+  /pagos:
+    post:
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: {type: string, minLength: 1}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [planillaId]
+              properties:
+                planillaId: {type: string}
+      responses:
+        '202':
+          description: Solicitud registrada; consultar Location
+          headers:
+            Location: {schema: {type: string, format: uri-reference}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Pago'}
+        '400': {description: Solicitud inválida}
+        '401': {description: Sin sesión válida}
+        '404': {description: Planilla no disponible para la cuenta}
+        '409': {description: Clave en conflicto o planilla no cobrable}
+        '503': {description: No se pudo aceptar la solicitud}
+\end{verbatim}}
+\end{respuesta}
+
+\begin{respuesta}[b.3 -- OpenAPI, continuación]
+{\footnotesize
+\begin{verbatim}
+  /pagos/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      responses:
+        '200':
+          description: Estado actual del pago
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Pago'}
+        '401': {description: Sin sesión válida}
+        '404': {description: Pago no disponible para la cuenta}
+        '503': {description: Consulta temporalmente indisponible}
+components:
+  securitySchemes:
+    sesion: {type: http, scheme: bearer}
+  schemas:
+    Pago:
+      type: object
+      required: [id, planillaId, estado]
+      properties:
+        id: {type: string}
+        planillaId: {type: string}
+        estado:
+          type: string
+          enum: [pendiente, confirmado, rechazado]
+\end{verbatim}}
+
+{\footnotesize Referencia del docente: material de la semana 6, pp.~16 y 18--20 del PDF (pp.~103 y 105--107 impresas), documentación con OpenAPI/Swagger y diseño REST.}
+\end{respuesta}
+
+\begin{respuesta}[c -- Decisión sobre el API Gateway]
+Usaría el proxy HTTPS de S2 como gateway ligero del portal. Publicaría \texttt{/api/v1}, limitaría peticiones y aplicaría tiempos de espera. La autorización por planilla quedaría en el núcleo. Con tres servidores y tres desarrolladores, estas funciones caben en el proxy previsto en P1. Mantendría la entrada de Lecturas en S1 para que el volumen del portal entre el 1 y el 5 no compita por el mismo punto de entrada. RabbitMQ y las bases de datos conservarían sus accesos internos.
+
+{\footnotesize Referencias del docente: material de la semana 6, pp.~17--18 del PDF (pp.~104--105 impresas), y material de la semana 7, p.~7 del PDF (p.~114 impresa), ejemplo de gateway con Compose.}
+\end{respuesta}
+
 \end{document}
