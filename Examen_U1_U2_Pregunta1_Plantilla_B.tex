@@ -16,7 +16,8 @@
 \usepackage{fancyhdr}
 \usepackage{lastpage}
 \usepackage{needspace}
-\usepackage[most]{tcolorbox}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric}
 \usepackage[hidelinks]{hyperref}
@@ -265,7 +266,7 @@ Cada servicio guarda su cambio y su mensaje pendiente en la misma transacción l
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.35}
-\begin{tabularx}{\linewidth}{@{}L{3.1cm}L{0.65cm}L{2.25cm}L{1.75cm}Y@{}}
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}L{0.8cm}L{2.25cm}L{1.75cm}Y@{}}
 \toprule
 \textbf{Contenedor} & \textbf{Host} & \textbf{Red local} & \textbf{Volumen} & \textbf{Motivo} \\
 \midrule
@@ -316,7 +317,7 @@ Uso los servidores y componentes de P1. Los identificadores de medidor, lectura,
 La tableta T registra una lectura del medidor M-042 durante un corte de señal. Cuando recupera la conexión, la envía a Lecturas (S1). Una vez guardada, S1 publica un aviso para Planillas (S2), que ya había iniciado el cierre del ciclo. Los tres contadores empiezan en cero. Cada evento local o envío incrementa en uno el contador del proceso. Al recibir un mensaje con marca \(t\), el proceso toma \(\max(C,t)+1\).
 
 {\small
-\begin{tabularx}{\linewidth}{@{}L{1.3cm}Y L{3.8cm}@{}}
+\begin{tabularx}{\linewidth}{@{}L{1.45cm}Y L{3.8cm}@{}}
 \toprule
 \textbf{Proceso} & \textbf{Evento} & \textbf{Reloj tras el evento} \\
 \midrule
@@ -520,7 +521,8 @@ paths:
         '404': {description: Planilla no disponible para la cuenta}
         '409': {description: Clave en conflicto o planilla no cobrable}
         '503': {description: No se pudo aceptar la solicitud}
-\end{verbatim}}
+\end{verbatim}
+}
 \end{respuesta}
 
 \begin{respuesta}[b.3 -- OpenAPI, continuación]
@@ -552,7 +554,8 @@ components:
         estado:
           type: string
           enum: [pendiente, confirmado, rechazado]
-\end{verbatim}}
+\end{verbatim}
+}
 
 {\footnotesize Referencia del docente: material de la semana 6, pp.~16 y 18--20 del PDF (pp.~103 y 105--107 impresas), documentación con OpenAPI/Swagger y diseño REST.}
 \end{respuesta}
