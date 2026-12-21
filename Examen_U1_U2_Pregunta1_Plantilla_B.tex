@@ -1,10 +1,4 @@
-% ============================================================
-% Examen Unidades I y II - Aplicaciones Distribuidas (ISR-701)
-% PLANTILLA DE RESPUESTA DEL ESTUDIANTE - Pregunta 1 (ejemplo)
-% Compilacion: pdflatex Examen_U1_U2_Pregunta1_Plantilla.tex (dos veces)
-% Instrucciones: reemplace SOLO el texto dentro de los entornos "respuesta"
-% y de las celdas marcadas. No modifique el enunciado.
-% ============================================================
+
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[spanish,es-noquoting]{babel}
@@ -82,10 +76,10 @@
 \renewcommand{\arraystretch}{1.5}
 \begin{tabularx}{\linewidth}{@{}L{3.6cm}Y@{}}
 	\toprule
-	\textbf{Estudiante:} & \guia{Apellidos y nombres} \\
-	\textbf{Cédula:} & \guia{0000000000} \\
+	\textbf{Estudiante:} & Melanie Michelle Muñoz Vera \\
+	\textbf{Cédula:} & \rule{3cm}{0.4pt} \\
 	\textbf{Paralelo:} & B \\
-	\textbf{Fecha:} & \guia{dd/mm/aaaa} \\
+	\textbf{Fecha:} & \rule{3cm}{0.4pt} \\
 	\textbf{Docente:} & Gleiston Cicerón Guerrero Ulloa \\
 	\bottomrule
 \end{tabularx}
@@ -123,138 +117,191 @@
 \inciso{a}{3,0/10} Compara cuatro opciones de arquitectura distribuida con los datos de AguaClara: monolito modular, arquitectura orientada a servicios (SOA), microservicios con comunicación síncrona (REST o gRPC) y microservicios con cola de mensajes (arquitectura orientada a eventos). En cada celda indica si la opción resuelve, empeora o no cambia el problema de esa fila, y por qué en pocas palabras. Luego elige una opción, o una combinación, y explica por qué descartas las demás con al menos dos datos del caso.
 
 \begin{respuesta}[a.1 -- Tabla comparativa]
-	{\small
-	\renewcommand{\arraystretch}{1.7}
-	\begin{tabularx}{\linewidth}{@{}L{3.3cm}YYYY@{}}
-		\toprule
-		\textbf{Criterio del caso} & \textbf{Monolito modular} & \textbf{SOA (servicios)} & \textbf{Microservicios síncronos} & \textbf{Microservicios con cola de mensajes} \\
-		\midrule
-		Portal saturado que bloquea el envío de lecturas & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		Pasarela de pagos que tarda hasta 25 s & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		Pérdida de señal de 15 a 60 min & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		Actualizar sin detener el sistema & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		Equipo de 3 desarrolladores & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		Costo de operación con 3 servidores & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		\bottomrule
-	\end{tabularx}
-	\renewcommand{\arraystretch}{1}
-	}
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}YYYY@{}}
+\toprule
+\textbf{Criterio} & \textbf{Monolito modular} & \textbf{SOA} & \textbf{Microservicios síncronos} & \textbf{Microservicios con cola} \\
+\midrule
+El portal bloquea las lecturas del 1 al 5 &
+No cambia: comparten proceso y recursos. &
+Resuelve si Portal y Lecturas tienen recursos separados. &
+Resuelve si el ingreso de lecturas no consulta al Portal. &
+Resuelve: el ingreso separado puede encolar durante el pico. \\
+Pasarela con hasta 25 s de espera &
+No cambia si el cobro sigue en la petición web. &
+Resuelve con un servicio de cobro diferido. &
+Empeora si la cadena REST o gRPC propaga la espera. &
+Resuelve: el trabajador espera y el portal muestra pendiente. \\
+Cortes rurales de 15 a 60 min &
+No cambia sin almacenamiento en la tableta. &
+No cambia sin almacenamiento en la tableta. &
+No cambia: la llamada no sale sin señal. &
+No cambia por sí sola: el bróker tampoco es accesible. \\
+Actualizaciones con una hora de paro &
+No cambia: se redespliega toda la aplicación. &
+Resuelve por servicio si hay contratos compatibles. &
+Resuelve con despliegues separados y réplicas. &
+Resuelve por servicio: la cola retiene tareas durante el reinicio. \\
+Equipo de 3 desarrolladores &
+Resuelve la carga operativa: un despliegue. &
+Empeora si se añade un bus y varios servicios. &
+Empeora: más despliegues y fallos entre servicios. &
+Empeora: requiere operar el bróker y gestionar reentregas. \\
+Presupuesto de 3 servidores &
+Resuelve el costo inicial: menos procesos. &
+Empeora si el middleware consume recursos de las aplicaciones. &
+Empeora si cada función requiere réplicas propias. &
+Empeora frente a un solo proceso: el bróker necesita memoria y disco. \\
+\bottomrule
+\end{tabularx}}
 \end{respuesta}
 
 \begin{respuesta}[a.2 -- Decisión y opciones descartadas]
-	\textbf{Opción elegida (o combinación):} \guia{...}
-	\vspace{0.8cm}
+\textbf{Opción elegida.} Mantengo Portal y Planillas como módulos del núcleo Java. Separo el ingreso de Lecturas, que tiene su propia base, y saco Cobros y SMS de la ruta web mediante trabajadores y RabbitMQ. Así puedo avanzar por partes con tres desarrolladores.
 
-	\textbf{Por qué descarto cada una de las otras opciones (con datos del caso):} \guia{...}
-	\vspace{1.6cm}
+\textbf{Opciones descartadas.} Con un único monolito, el pico del 1 al 5 seguiría compitiendo con el ingreso de lecturas si ambos usan el mismo proceso y la misma base. Una SOA también podría aislar ambos flujos, pero no incorporaría un bus de integración adicional para solo dos proveedores externos y tres servidores. En una arquitectura de microservicios enteramente síncrona, los 25 s de la pasarela ocuparían solicitudes del portal. Tampoco separaría las cinco funciones en cinco microservicios: Portal y Planillas pueden compartir la base central para consultar la deuda vigente.
 
-	\textbf{Qué pierdo al elegir esta opción:} \guia{...}
-	\vspace{0.8cm}
+\textbf{Costo de la decisión.} Hay que vigilar la cola y tratar los reintentos. Una lectura capturada sin señal todavía no está en la sede y el ciudadano puede ver un pago pendiente antes de que se actualice la deuda.
+
+{\footnotesize Base de la comparación: \texttt{semana5.pdf}, p.~2 del PDF (p.~76 impresa).}
 \end{respuesta}
 
 % ---------------- Inciso b ----------------
 \inciso{b}{1,5/10} Dibuja los componentes de la opción que elegiste y cómo se comunican. Distingue con líneas distintas la comunicación síncrona de la asíncrona, e indica qué funciones del caso separas y cuáles dejas juntas.
 
 \begin{respuesta}[b.1 -- Diagrama de componentes y comunicación]
-	\guia{Reemplace el esqueleto por su diagrama. Use líneas continuas para comunicación sincrónica y discontinuas para asíncrona.}
+\begin{center}
+\begin{tikzpicture}[
+comp/.style={draw=uteqBlue,fill=uteqBlue!6,rounded corners,align=center,font=\small,text width=2.65cm,minimum height=0.85cm},
+sync/.style={-{Stealth},thick,uteqBlue},
+async/.style={-{Stealth},thick,dashed,uteqTeal},
+label/.style={font=\scriptsize,fill=white,inner sep=1.5pt}]
+\node[comp] (tab) at (0,0) {Tabletas\\captura local};
+\node[comp] (lec) at (4.25,0) {API de Lecturas\\PostgreSQL};
+\node[comp] (cit) at (0,-2.35) {Ciudadano};
+\node[comp] (core) at (4.25,-2.35) {Portal y Planillas\\PostgreSQL central};
+\node[comp] (mq) at (8.55,-2.35) {RabbitMQ};
+\node[comp] (pay) at (4.25,-4.7) {Trabajador\\de Cobros};
+\node[comp] (sms) at (8.55,-4.7) {Trabajador\\de SMS};
+\node[comp] (gateway) at (4.25,-6.75) {Pasarela externa};
+\node[comp] (provider) at (8.55,-6.75) {Proveedor SMS};
+\draw[sync] (tab) -- node[label,above]{REST al reconectar} (lec);
+\draw[sync] (cit) -- node[label,above]{HTTPS} (core);
+\draw[async] (lec.east) -| node[label,near start,above]{Lectura aceptada} (mq.north);
+\draw[async] ([yshift=3mm]mq.west) -- node[label,above]{Lectura / pago} ([yshift=3mm]core.east);
+\draw[async] ([yshift=-3mm]core.east) -- node[label,below]{Cobro / SMS} ([yshift=-3mm]mq.west);
+\draw[async] (mq.south west) -- node[label,sloped,above]{Orden} (pay.north east);
+\draw[async] ([xshift=4mm]pay.north east) -- node[label,sloped,below]{Resultado} ([xshift=4mm]mq.south west);
+\draw[async] (mq) -- node[label,right]{Aviso} (sms);
+\draw[sync] (pay) -- node[label,right]{HTTPS} (gateway);
+\draw[sync] (sms) -- node[label,right]{HTTPS} (provider);
+\end{tikzpicture}
 
-	\begin{center}
-		\begin{tikzpicture}[
-			comp/.style={draw=uteqBlue, fill=uteqBlue!6, rounded corners=2pt, minimum width=3cm, minimum height=0.9cm, align=center, font=\small},
-			sinc/.style={-{Stealth}, thick, uteqBlue},
-			asinc/.style={-{Stealth}, thick, dashed, uteqTeal}
-			]
-			\node[comp] (c1) {Componente 1};
-			\node[comp, right=1.6cm of c1] (c2) {Componente 2};
-			\node[comp, below=1.2cm of c1] (c3) {Componente 3};
-			\draw[sinc] (c1) -- node[above, font=\scriptsize]{protocolo} (c2);
-			\draw[asinc] (c1) -- node[left, font=\scriptsize]{evento} (c3);
-		\end{tikzpicture}
-	\end{center}
+{\small Línea continua: llamada síncrona. Línea discontinua: mensaje asíncrono.}
+\end{center}
 \end{respuesta}
 
 \begin{respuesta}[b.2 -- Funciones separadas y funciones que quedan juntas]
-	\renewcommand{\arraystretch}{1.6}
-	\begin{tabularx}{\linewidth}{@{}L{4.2cm}L{2.6cm}Y@{}}
-		\toprule
-		\textbf{Función del caso} & \textbf{¿Separada o junta?} & \textbf{Con qué componente queda y por qué} \\
-		\midrule
-		Registro de lecturas & \guia{...} & \guia{...} \\
-		Cálculo de planillas & \guia{...} & \guia{...} \\
-		Cobro en línea & \guia{...} & \guia{...} \\
-		Notificaciones por SMS & \guia{...} & \guia{...} \\
-		Portal ciudadano & \guia{...} & \guia{...} \\
-		\bottomrule
-	\end{tabularx}
-	\renewcommand{\arraystretch}{1}
+\begin{tabularx}{\linewidth}{@{}L{3.5cm}L{2.2cm}Y@{}}
+\toprule
+\textbf{Función} & \textbf{Ubicación} & \textbf{Motivo} \\
+\midrule
+Registro de lecturas & Separada & API y base propias para que las consultas de deuda no ocupen las conexiones que reciben las 18\,000 lecturas diarias. \\
+Cálculo de planillas & Junta & Comparte la base central con el Portal. Calcula con lecturas aceptadas y deja visibles las pendientes de conciliación. \\
+Cobro en línea & Separada & Un trabajador llama a la pasarela sin retener la petición del ciudadano durante los 25 s de espera. \\
+Notificaciones por SMS & Separada & El trabajador consume avisos una vez aplicada la confirmación del pago. Una falla del proveedor no impide actualizar la deuda. \\
+Portal ciudadano & Junta & Lee la deuda en el núcleo y muestra el estado del cobro. El cálculo mensual usa un grupo de trabajo separado del que atiende las consultas. \\
+\bottomrule
+\end{tabularx}
 \end{respuesta}
 
 % ---------------- Inciso c ----------------
 \inciso{c}{2,5/10} Para cada interacción decide si la comunicación será \textbf{síncrona} (REST o gRPC) o \textbf{asíncrona}. Si es asíncrona, indica si usarías una \textbf{cola de mensajes} (por ejemplo, RabbitMQ) o un \textbf{registro de eventos} (por ejemplo, Kafka). Explica qué pasa si el receptor está caído en ese momento y justifica cada decisión con un dato del caso.
 
 \begin{respuesta}[c.1 -- Síncrono o asíncrono en cada interacción]
-	{\small
-	\renewcommand{\arraystretch}{1.8}
-	\begin{tabularx}{\linewidth}{@{}L{3.1cm}L{1.9cm}L{2.1cm}L{2.6cm}Y@{}}
-		\toprule
-		\textbf{Interacción} & \textbf{Síncrona o asíncrona} & \textbf{Tecnología} & \textbf{Si el receptor está caído} & \textbf{Justificación con datos del caso} \\
-		\midrule
-		1. Un lecturista envía una lectura desde su tableta & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		2. El portal solicita el cobro a la pasarela de pagos & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		3. Un ciudadano consulta su deuda & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		4. Al confirmarse un pago, se envía el SMS y se actualiza la deuda & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		\bottomrule
-	\end{tabularx}
-	\renewcommand{\arraystretch}{1}
-	}
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}L{2.9cm}L{2.7cm}YY@{}}
+\toprule
+\textbf{Interacción} & \textbf{Modo y tecnología} & \textbf{Si el receptor cae} & \textbf{Dato que motiva la decisión} \\
+\midrule
+1. Tableta envía una lectura &
+REST síncrono al sincronizar. Captura local diferida. &
+Conserva la lectura pendiente y reenvía con el mismo identificador. El servidor confirma después de guardar. &
+Los 12 lecturistas deben seguir trabajando durante cortes rurales de 15 a 60 min. \\
+2. Portal solicita el cobro &
+Cola RabbitMQ. El trabajador llama por HTTPS a la pasarela. &
+El portal conserva el estado pendiente. Si la pasarela no contesta, se verifica el estado con la referencia antes de reintentar un cobro de resultado incierto. &
+Los 25 s de espera quedan en el trabajador y no frenan las planillas ni la consulta web. \\
+3. Ciudadano consulta su deuda &
+HTTP/REST síncrono. &
+Se informa indisponibilidad temporal si falla la consulta. No se presenta un saldo anterior como vigente. &
+Del 1 al 5 llegan miles de consultas. El ciudadano necesita el importe vigente para decidir cuánto pagar. \\
+4. Pago confirmado: deuda y SMS &
+Colas RabbitMQ. Primero se aplica el pago. Después se publica el aviso. &
+Si el núcleo cae, espera el pago confirmado. Si el trabajador SMS cae, espera el aviso. La deuda ya aplicada no se revierte por un fallo de SMS. &
+La lentitud de la pasarela y las fallas del proveedor SMS quedan fuera del cálculo de planillas. \\
+\bottomrule
+\end{tabularx}}
+
+{\footnotesize Para HTTP/REST se consultó \texttt{semana6.pdf}, p.~1 del PDF.}
 \end{respuesta}
 
 \begin{respuesta}[c.2 -- ¿Cola de mensajes o registro de eventos?]
-	\textbf{Para las interacciones asíncronas elijo:} \guia{cola de mensajes / registro de eventos / ambos.}\\
-	\textbf{Justificación (orden de los mensajes, si hay que volver a leer eventos pasados, número de consumidores, costo de operación):} \guia{...}
-	\vspace{1.2cm}
+\textbf{Elijo colas RabbitMQ.} Asigno una cola por tipo de trabajo y registro en PostgreSQL las lecturas aceptadas, los cobros y los cambios de deuda. Los tres desarrolladores tendrían un solo bróker que administrar. No hay un requisito de volver a reproducir todo el historial con varios grupos de consumidores, que sería una razón para incorporar el registro de Kafka.
+
+Cada servicio guarda su cambio y su mensaje pendiente en la misma transacción local. El publicador marca el mensaje como enviado cuando el bróker confirma la recepción. Si hay una reentrega, se identifica por lectura, pago o aviso. El núcleo aplica cada pago una vez y guarda la orden de SMS en esa misma transacción. Ese orden depende del estado persistido del pago, independientemente del orden entre colas. Si el proveedor de SMS permite una referencia idempotente, se reutiliza en cada intento.
+
+{\footnotesize Referencias: \texttt{semana8, practica rabbitmq.pdf}, pp.~11--12 del PDF (confirmación y bandeja de salida), y \texttt{semana8, practica kafka.pdf}, p.~7 del PDF (registro, offsets y relectura).}
 \end{respuesta}
 
 % ---------------- Inciso d ----------------
 \inciso{d}{1,75/10} Propón cómo empaquetar y levantar el sistema con \textbf{Docker y Docker Compose} en los 3 servidores disponibles. Indica qué contenedores tendrías (incluido el bróker de mensajes, si lo usas), cuáles comparten red y cuáles tienen volumen persistente, y en qué servidor iría cada grupo de contenedores. Justifica la distribución con dos problemas del caso: que el portal no afecte al envío de lecturas, y que al actualizar un servicio no se pierdan datos.
 
 \begin{respuesta}[d.1 -- Contenedores y su ubicación]
-	\renewcommand{\arraystretch}{1.6}
-	\begin{tabularx}{\linewidth}{@{}L{3.4cm}L{1.9cm}L{2.2cm}L{2.0cm}Y@{}}
-		\toprule
-		\textbf{Contenedor (servicio)} & \textbf{Servidor} & \textbf{Red(es)} & \textbf{Volumen} & \textbf{Por qué ahí} \\
-		\midrule
-		\guia{...} & \guia{S1/S2/S3} & \guia{...} & \guia{sí/no} & \guia{...} \\
-		\guia{...} & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		\guia{...} & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		\guia{...} & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		\bottomrule
-	\end{tabularx}
-	\renewcommand{\arraystretch}{1}
-	\guia{Agregue las filas que necesite.}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}L{0.65cm}L{2.25cm}L{1.75cm}Y@{}}
+\toprule
+\textbf{Contenedor} & \textbf{Host} & \textbf{Red local} & \textbf{Volumen} & \textbf{Motivo} \\
+\midrule
+Proxy HTTPS de Lecturas & S1 & Entrada S1 & No & Expone solo el ingreso móvil. \\
+API de Lecturas / publicador & S1 & Entrada y datos S1 & No & Recibe y sincroniza sin depender del proceso del Portal. \\
+PostgreSQL Lecturas & S1 & Datos S1 & Sí, lecturas & Persiste lecturas y bandeja de salida. \\
+Proxy HTTPS del Portal & S2 & Entrada S2 & No & Atiende el tráfico ciudadano. \\
+Núcleo Portal y Planillas & S2 & Entrada y datos S2 & No & Consulta deuda y calcula planillas con la base central. \\
+PostgreSQL central & S2 & Datos S2 & Sí, deuda & Persiste planillas, estados de cobro y mensajes pendientes. \\
+RabbitMQ & S3 & Mensajería S3 & Sí, bróker & Conserva órdenes y eventos persistentes. \\
+Trabajadores Cobros y SMS & S3 & Mensajería S3 & No & Procesos separados con salida HTTPS hacia sus proveedores. \\
+\bottomrule
+\end{tabularx}}
+
+Cada servidor ejecuta su propio proyecto Compose. Las redes puente son locales al host. S1 y S2 se conectan al puerto del bróker mediante la red privada entre servidores, con TLS y acceso limitado a esos hosts. Los puertos de PostgreSQL quedan dentro de las redes locales de datos.
+
+{\footnotesize Referencia: \texttt{semana7.pdf}, pp.~7 y 9--10 del PDF (pp.~114 y 116--117 impresas), para redes, volúmenes y servicios Compose.}
 \end{respuesta}
 
 \begin{respuesta}[d.2 -- Justificación]
-	\textbf{Cómo evito que el portal afecte al envío de lecturas:} \guia{...}
-	\vspace{0.8cm}
+\textbf{Aislamiento.} Las tabletas entran por S1 y guardan contra su propia base. El Portal ocupa S2 durante el pico del 1 al 5. Si S3 está detenido, S1 puede seguir confirmando lecturas persistidas y su publicador enviará los mensajes pendientes cuando RabbitMQ regrese. El núcleo asimila las lecturas en lotes limitados para que la sincronización de los 12 lecturistas no sature PostgreSQL central.
 
-	\textbf{Cómo actualizo un servicio sin perder datos:} \guia{...}
-	\vspace{0.8cm}
+\textbf{Actualización.} Recreo solo el contenedor afectado y conservo los volúmenes nombrados. Los trabajadores confirman cada mensaje tras guardar el resultado. Si se reinician antes, la cola puede reentregarlo. Verifico el respaldo antes de migrar la base. Para actualizar la API de Lecturas, pruebo una segunda instancia compatible en S1 y cambio el proxy cuando esté lista. Si cae S1 completo, las tabletas guardan localmente hasta reconectar. El volumen protege frente a recrear un contenedor y el respaldo permite recuperar datos si falla el disco.
 \end{respuesta}
 
 % ---------------- Inciso e ----------------
 \inciso{e}{1,25/10, Unidad I} Cuando un lecturista pierde la señal durante 60 minutos, el sistema queda dividido en dos partes que no se comunican. Decide qué debe priorizar el sistema en ese momento: \textbf{seguir registrando lecturas}, aunque la sede central vea datos desactualizados (disponibilidad), o \textbf{rechazar registros} hasta que vuelva la conexión (consistencia). Justifica tu decisión con el modelo CAP. Explica cómo se pondrían de acuerdo los datos cuando vuelva la conexión, por ejemplo qué pasa si la lectura del mismo medidor se registró dos veces.
 
 \begin{respuesta}[e -- Decisión según el modelo CAP]
-	\textbf{Mi sistema prioriza:} \guia{disponibilidad (AP) / consistencia (CP).}\\
-	\textbf{Justificación con el modelo CAP y los datos del caso:} \guia{...}
-	\vspace{1.0cm}
+\textbf{Prioridad durante el corte: disponibilidad de la captura.} Si una tableta queda aislada durante 60 minutos, acepta y guarda la lectura localmente. La sede trabaja con lo que recibió hasta ese momento. En términos de CAP, durante esa partición se favorece la disponibilidad de la captura, con consistencia eventual entre la tableta y la sede. Una lectura local queda marcada como pendiente hasta que el servidor la confirma.
 
-	\textbf{Cómo se reconcilian los datos al volver la conexión:} \guia{...}
-	\vspace{1.0cm}
+\textbf{Sincronización.} Al regresar la señal, la tableta reenvía sus pendientes en lotes. S1 guarda y confirma cada lectura por identificador. Si se pierde la respuesta, un nuevo envío con el mismo identificador devuelve el resultado de la primera operación sin insertar otra fila.
 
-	\textbf{Cómo evito que una lectura quede registrada dos veces:} \guia{...}
-	\vspace{0.8cm}
+\textbf{Duplicados de negocio.} Si dos tabletas generan identificadores distintos para el mismo medidor y ciclo mensual, la base admite una sola lectura oficial por medidor y ciclo. Si ambos valores coinciden, conserva una lectura oficial y registra el duplicado. Si son distintos, guarda el segundo como candidato para revisión y bloquea la facturación definitiva de ese medidor hasta resolver la discrepancia. Así una retransmisión o un conflicto no se convierte en dos cargos.
+
+{\footnotesize Referencia: \texttt{semana4.pdf}, p.~1 del PDF, sección 4.1 sobre CAP.}
 \end{respuesta}
 
 \end{document}
