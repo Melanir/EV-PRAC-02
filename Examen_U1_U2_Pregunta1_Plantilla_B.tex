@@ -165,7 +165,7 @@ Empeora frente a un solo proceso: el bróker necesita memoria y disco. \\
 
 \textbf{Costo de la decisión.} Hay que vigilar la cola y tratar los reintentos. Una lectura capturada sin señal todavía no está en la sede y el ciudadano puede ver un pago pendiente antes de que se actualice la deuda.
 
-{\footnotesize Base de la comparación: \texttt{semana5.pdf}, p.~2 del PDF (p.~76 impresa).}
+{\footnotesize Base de la comparación: material del docente de la semana 5, p.~2 del PDF (p.~76 impresa).}
 \end{respuesta}
 
 % ---------------- Inciso b ----------------
@@ -247,7 +247,7 @@ La lentitud de la pasarela y las fallas del proveedor SMS quedan fuera del cálc
 \bottomrule
 \end{tabularx}}
 
-{\footnotesize Para HTTP/REST se consultó \texttt{semana6.pdf}, p.~1 del PDF.}
+{\footnotesize Para HTTP/REST se consultó material del docente de la semana 6, p.~1 del PDF.}
 \end{respuesta}
 
 \begin{respuesta}[c.2 -- ¿Cola de mensajes o registro de eventos?]
@@ -255,7 +255,7 @@ La lentitud de la pasarela y las fallas del proveedor SMS quedan fuera del cálc
 
 Cada servicio guarda su cambio y su mensaje pendiente en la misma transacción local. El publicador marca el mensaje como enviado cuando el bróker confirma la recepción. Si hay una reentrega, se identifica por lectura, pago o aviso. El núcleo aplica cada pago una vez y guarda la orden de SMS en esa misma transacción. Ese orden depende del estado persistido del pago, independientemente del orden entre colas. Si el proveedor de SMS permite una referencia idempotente, se reutiliza en cada intento.
 
-{\footnotesize Referencias: \texttt{semana8, practica rabbitmq.pdf}, pp.~11--12 del PDF (confirmación y bandeja de salida), y \texttt{semana8, practica kafka.pdf}, p.~7 del PDF (registro, offsets y relectura).}
+{\footnotesize Referencias: guía del docente de la semana 8 sobre RabbitMQ, pp.~11--12 del PDF (confirmación y bandeja de salida), y guía del docente de la semana 8 sobre Kafka, p.~7 del PDF (registro, offsets y relectura).}
 \end{respuesta}
 
 % ---------------- Inciso d ----------------
@@ -282,7 +282,7 @@ Trabajadores Cobros y SMS & S3 & Mensajería S3 & No & Procesos separados con sa
 
 Cada servidor ejecuta su propio proyecto Compose. Las redes puente son locales al host. S1 y S2 se conectan al puerto del bróker mediante la red privada entre servidores, con TLS y acceso limitado a esos hosts. Los puertos de PostgreSQL quedan dentro de las redes locales de datos.
 
-{\footnotesize Referencia: \texttt{semana7.pdf}, pp.~7 y 9--10 del PDF (pp.~114 y 116--117 impresas), para redes, volúmenes y servicios Compose.}
+{\footnotesize Referencia: material del docente de la semana 7, pp.~7 y 9--10 del PDF (pp.~114 y 116--117 impresas), para redes, volúmenes y servicios Compose.}
 \end{respuesta}
 
 \begin{respuesta}[d.2 -- Justificación]
@@ -301,7 +301,78 @@ Cada servidor ejecuta su propio proyecto Compose. Las redes puente son locales a
 
 \textbf{Duplicados de negocio.} Si dos tabletas generan identificadores distintos para el mismo medidor y ciclo mensual, la base admite una sola lectura oficial por medidor y ciclo. Si ambos valores coinciden, conserva una lectura oficial y registra el duplicado. Si son distintos, guarda el segundo como candidato para revisión y bloquea la facturación definitiva de ese medidor hasta resolver la discrepancia. Así una retransmisión o un conflicto no se convierte en dos cargos.
 
-{\footnotesize Referencia: \texttt{semana4.pdf}, p.~1 del PDF, sección 4.1 sobre CAP.}
+{\footnotesize Referencia: material del docente de la semana 4, p.~1 del PDF, sección 4.1 sobre CAP.}
+\end{respuesta}
+
+
+\clearpage
+\section*{\color{uteqBlue}Pregunta 2 \normalsize\color{uteqMid}(coordinación y consistencia)}
+
+\begin{casoBox}[Supuestos del ejercicio aplicado a AguaClara]
+Uso los servidores y componentes de P1. Los identificadores de medidor, lectura, transacción y coordinador son datos del ejemplo. Para estudiar 2PC, considero un cierre en el que sea obligatorio confirmar en conjunto el uso de una lectura en S1 y la emisión de su planilla en S2.
+\end{casoBox}
+
+\begin{respuesta}[a -- Relojes de Lamport]
+La tableta T registra una lectura del medidor M-042 durante un corte de señal. Cuando recupera la conexión, la envía a Lecturas (S1). Una vez guardada, S1 publica un aviso para Planillas (S2), que ya había iniciado el cierre del ciclo. Los tres contadores empiezan en cero. Cada evento local o envío incrementa en uno el contador del proceso. Al recibir un mensaje con marca \(t\), el proceso toma \(\max(C,t)+1\).
+
+{\small
+\begin{tabularx}{\linewidth}{@{}L{1.3cm}Y L{3.8cm}@{}}
+\toprule
+\textbf{Proceso} & \textbf{Evento} & \textbf{Reloj tras el evento} \\
+\midrule
+T & Guarda la lectura L-042 sin señal. & \(0+1=1\) \\
+S2 & Abre el cierre del ciclo. & \(0+1=1\) \\
+T & Recupera señal y envía L-042 a S1. & \(1+1=2\), marca 2 \\
+S1 & Recibe L-042. & \(\max(0,2)+1=3\) \\
+S1 & Guarda la lectura y el aviso pendiente. & \(3+1=4\) \\
+S1 & Publica el aviso que recibe S2. & \(4+1=5\), marca 5 \\
+S2 & Recibe el aviso. & \(\max(1,5)+1=6\) \\
+S2 & Incorpora L-042 al cierre. & \(6+1=7\) \\
+\bottomrule
+\end{tabularx}}
+
+El guardado en S1 (4) precede causalmente a la recepción en S2 (6). La captura local de T y la apertura del cierre en S2 tienen marca 1 y son concurrentes porque no hay un camino causal entre ellas. Las marcas ordenan eventos relacionados, pero por sí solas no deciden qué lectura de M-042 es válida cuando dos tabletas envían valores distintos para el mismo ciclo. Esa decisión sigue la conciliación de P1.
+
+{\footnotesize Fuente: material del docente de la semana 2, pp.~16--17 del PDF (pp.~41--42 impresas), reglas y ejemplo de Lamport.}
+\end{respuesta}
+
+\begin{respuesta}[b -- Elección de coordinador con Bully]
+Para el cierre mensual, asigno las prioridades S1 \(=1\), S2 \(=2\) y S3 \(=3\). S3 coordina inicialmente. Supongo que S3 se detiene y que S1 y S2 conservan la comunicación entre sí.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item S1 agota el tiempo de espera de S3 y envía \texttt{ELECTION} a S2 y S3, que tienen identificadores mayores.
+\item S2 responde \texttt{OK} a S1 y envía su propia solicitud a S3. S1 queda a la espera del anuncio.
+\item S3 no responde dentro del plazo. S2, el nodo activo de mayor prioridad, se declara coordinador y anuncia \texttt{COORDINATOR} a S1.
+\item Cuando S3 vuelve, inicia otra elección. Como tiene el identificador más alto, puede anunciarse como coordinador. Antes de aceptar cierres nuevos, se debe recuperar el estado del cierre que quedó en curso.
+\end{enumerate}
+
+Durante la elección se aplazan los cierres que requieren coordinador. Los 12 lecturistas pueden seguir capturando en las tabletas y S1 puede persistir las lecturas si está disponible. Si S3 solamente perdió comunicación, el tiempo de espera no prueba que haya caído. Para evitar dos cierres simultáneos, suspendo el inicio de cierres mientras no pueda confirmarse que hay un solo coordinador autorizado.
+
+{\footnotesize Fuente: material del docente de la semana 4, pp.~2--3 del PDF (pp.~63--64 impresas), elección Bully y figura 4.2.}
+\end{respuesta}
+
+\begin{respuesta}[c -- Commit en dos fases para el cierre]
+\textbf{Operación.} Para la transacción T-042, S1 debe marcar L-042 como utilizada en el cierre y S2 debe emitir la planilla correspondiente. Si se exige atomicidad entre ambas bases, S3 puede coordinar 2PC. La lectura ya está guardada. La transacción solo coordina su uso y la emisión de la planilla.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}L{2.65cm}YY@{}}
+\toprule
+\textbf{Fase} & \textbf{Coordinador S3} & \textbf{Participantes S1 y S2} \\
+\midrule
+1. Preparación &
+Envía \texttt{PREPARE} con T-042 y reúne los votos. &
+S1 verifica que L-042 está conciliada y disponible para el cierre. S2 verifica que no exista ya una planilla para el medidor y ciclo. Cada base registra su preparación antes de votar sí. Si una validación falla, vota no. \\
+2. Decisión &
+Si recibe ambos votos afirmativos, registra \texttt{COMMIT} de forma persistente y lo envía a ambos. Si recibe un no o falta un voto al vencer el plazo, registra y envía \texttt{ABORT}. &
+Cada participante aplica o revierte su cambio según la decisión, libera sus recursos y confirma. Si recibe nuevamente la decisión para T-042, devuelve el resultado registrado. \\
+\bottomrule
+\end{tabularx}}
+
+\textbf{Caída entre fases.} Si S3 cae tras registrar \texttt{COMMIT} y solo S1 lo recibe, S2 permanece preparado y espera una decisión verificable. Al recuperar el registro durable de S3, se reenvía \texttt{COMMIT} a S2. La elección de S2 como coordinador no le permite deducir si S3 llegó a decidir. Si el registro no está accesible y no se puede recuperar la decisión de forma segura, T-042 queda bloqueada. Si se confirma que nunca hubo decisión y que el coordinador anterior ya no puede emitirla, el coordinador de recuperación registra \texttt{ABORT} y lo comunica.
+
+\textbf{Alcance en AguaClara.} Usaría 2PC solo para un cierre interno que requiera esa confirmación conjunta. Dejaría fuera el ingreso diario de unas 18\,000 lecturas en la semana del 20 al 27, así como el cobro en línea y los SMS. Los cortes rurales de hasta 60 minutos y la espera de hasta 25 segundos de la pasarela hacen inadecuado retener bloqueos esperando a esos participantes externos.
+
+{\footnotesize Fuente: material del docente de la semana 4, pp.~7--8 del PDF (pp.~68--69 impresas), fases de 2PC y bloqueo ante caída del coordinador.}
 \end{respuesta}
 
 \end{document}
