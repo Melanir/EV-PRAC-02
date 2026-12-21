@@ -1,0 +1,260 @@
+% ============================================================
+% Examen Unidades I y II - Aplicaciones Distribuidas (ISR-701)
+% PLANTILLA DE RESPUESTA DEL ESTUDIANTE - Pregunta 1 (ejemplo)
+% Compilacion: pdflatex Examen_U1_U2_Pregunta1_Plantilla.tex (dos veces)
+% Instrucciones: reemplace SOLO el texto dentro de los entornos "respuesta"
+% y de las celdas marcadas. No modifique el enunciado.
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.3cm,bottom=2.3cm,left=2.5cm,right=2.5cm,headheight=28pt]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{needspace}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------- Paleta institucional UTEQ ----------------
+\definecolor{uteqBlue}{HTML}{0E3F7E}
+\definecolor{uteqMid}{HTML}{1E5AA8}
+\definecolor{uteqTeal}{HTML}{2E86A1}
+\definecolor{uteqGreen}{HTML}{4FAE60}
+\definecolor{uteqAmber}{HTML}{F2A413}
+
+% ---------------- Encabezado y pie ----------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{uteqBlue}\textbf{UTEQ} -- Aplicaciones Distribuidas}
+\fancyhead[R]{\small\color{uteqBlue}Examen Unidades I y II}
+\fancyfoot[C]{\small Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{uteqBlue}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ---------------- Entornos semanticos ----------------
+\newtcolorbox{casoBox}[1][]{
+	enhanced, breakable, colback=uteqBlue!4, colframe=uteqBlue,
+	fonttitle=\bfseries, title={#1}, arc=2pt, boxrule=0.8pt
+}
+\newtcolorbox{instruccionBox}{
+	enhanced, breakable, colback=uteqAmber!10, colframe=uteqAmber,
+	fonttitle=\bfseries\color{black}, title={Instrucciones}, arc=2pt, boxrule=0.8pt
+}
+\newtcolorbox{respuesta}[1][]{
+	enhanced, breakable, colback=white, colframe=uteqGreen,
+	fonttitle=\bfseries\small, title={Respuesta #1}, arc=2pt, boxrule=0.8pt,
+	borderline west={3pt}{0pt}{uteqGreen}
+}
+% Texto guia que el estudiante debe borrar y reemplazar
+\newcommand{\guia}[1]{\leavevmode{\color{gray}\itshape #1}}
+% Literal de inciso con su puntaje
+\newcommand{\inciso}[2]{\par\needspace{24\baselineskip}\medskip{\color{uteqBlue}\large\bfseries #1)}\hspace{0.4em}{\color{uteqMid}\bfseries (#2)}\hspace{0.5em}}
+
+\begin{document}
+
+% ================= CARATULA DEL EXAMEN =================
+\begin{center}
+	{\color{uteqBlue}\Large\bfseries Universidad Técnica Estatal de Quevedo}\\[2pt]
+	{\color{uteqMid}\large Facultad de Ciencias de la Computación -- Carrera de Software}\\[2pt]
+	{\large Aplicaciones Distribuidas (ISR-701) -- Periodo SPA 2026--2027}\\[8pt]
+	{\color{uteqBlue}\LARGE\bfseries Examen de las Unidades I y II}\\[3pt]
+	{\large Plantilla de respuesta -- Pregunta 1: decisión de arquitectura distribuida}
+\end{center}
+
+\vspace{0.4em}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\linewidth}{@{}L{3.6cm}Y@{}}
+	\toprule
+	\textbf{Estudiante:} & \guia{Apellidos y nombres} \\
+	\textbf{Cédula:} & \guia{0000000000} \\
+	\textbf{Paralelo:} & B \\
+	\textbf{Fecha:} & \guia{dd/mm/aaaa} \\
+	\textbf{Docente:} & Gleiston Cicerón Guerrero Ulloa \\
+	\bottomrule
+\end{tabularx}
+\renewcommand{\arraystretch}{1}
+
+\begin{instruccionBox}
+	\begin{itemize}[leftmargin=*,itemsep=2pt]
+		\item Escriba sus respuestas únicamente dentro de los recuadros verdes \textbf{Respuesta} y en las celdas de las tablas; borre el texto gris de guía.
+		\item No existe una única respuesta correcta: se califica la \textbf{decisión} que tome y que la \textbf{justifique con los datos del caso} (cifras, restricciones y problemas descritos).
+		\item Una respuesta genérica, que podría aplicarse a cualquier sistema sin mencionar los datos de AguaClara, se califica como máximo en el nivel 1.
+		\item Puede dibujar el diagrama con TikZ (hay un esqueleto en el inciso a) o insertar una imagen de su autoría con \texttt{\textbackslash includegraphics}.
+		\item No se escribe código: las respuestas se dan con texto, tablas y diagramas.
+		\item El PDF debe compilar sin errores a partir de este archivo.
+	\end{itemize}
+\end{instruccionBox}
+
+% ================= ENUNCIADO =================
+\section*{\color{uteqBlue}Pregunta 1 \normalsize\color{uteqMid}(decisión de arquitectura distribuida, 10/10)}
+
+\begin{casoBox}[Caso: AguaClara]
+	AguaClara, una empresa municipal de agua potable de la zona de Quevedo, usa un sistema monolítico en Java con una sola base de datos PostgreSQL, instalado en un único servidor. El sistema cubre cinco funciones: (1) registro de lecturas de medidores que hacen 12 lecturistas con tabletas en sectores rurales; (2) cálculo de planillas mensuales; (3) cobro en línea mediante una pasarela de pagos externa, que tarda hasta 25 segundos en confirmar cada transacción; (4) envío de notificaciones por SMS mediante un proveedor externo; y (5) un portal donde los ciudadanos consultan su deuda y pagan su planilla.
+
+	\textbf{Situación actual:}
+	\begin{itemize}[leftmargin=*,itemsep=1pt]
+		\item En la semana de lectura (del 20 al 27 de cada mes) se registran unas 18\,000 lecturas al día.
+		\item La señal celular en los sectores rurales se pierde varias veces al día, entre 15 y 60 minutos cada vez.
+		\item Del 1 al 5 de cada mes, cuando vencen las planillas, el portal recibe miles de consultas y todo el sistema se vuelve lento: las tabletas no logran enviar lecturas.
+		\item Si la pasarela de pagos no responde, el portal se queda esperando y además se detiene el cálculo de planillas.
+		\item Cada actualización obliga a detener el sistema durante una hora; en la última se perdieron las lecturas de un día completo de un sector.
+		\item La empresa tiene 3 desarrolladores y presupuesto para 3 servidores.
+	\end{itemize}
+\end{casoBox}
+
+% ---------------- Inciso a ----------------
+\inciso{a}{3,0/10} Compara cuatro opciones de arquitectura distribuida con los datos de AguaClara: monolito modular, arquitectura orientada a servicios (SOA), microservicios con comunicación síncrona (REST o gRPC) y microservicios con cola de mensajes (arquitectura orientada a eventos). En cada celda indica si la opción resuelve, empeora o no cambia el problema de esa fila, y por qué en pocas palabras. Luego elige una opción, o una combinación, y explica por qué descartas las demás con al menos dos datos del caso.
+
+\begin{respuesta}[a.1 -- Tabla comparativa]
+	{\small
+	\renewcommand{\arraystretch}{1.7}
+	\begin{tabularx}{\linewidth}{@{}L{3.3cm}YYYY@{}}
+		\toprule
+		\textbf{Criterio del caso} & \textbf{Monolito modular} & \textbf{SOA (servicios)} & \textbf{Microservicios síncronos} & \textbf{Microservicios con cola de mensajes} \\
+		\midrule
+		Portal saturado que bloquea el envío de lecturas & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		Pasarela de pagos que tarda hasta 25 s & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		Pérdida de señal de 15 a 60 min & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		Actualizar sin detener el sistema & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		Equipo de 3 desarrolladores & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		Costo de operación con 3 servidores & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		\bottomrule
+	\end{tabularx}
+	\renewcommand{\arraystretch}{1}
+	}
+\end{respuesta}
+
+\begin{respuesta}[a.2 -- Decisión y opciones descartadas]
+	\textbf{Opción elegida (o combinación):} \guia{...}
+	\vspace{0.8cm}
+
+	\textbf{Por qué descarto cada una de las otras opciones (con datos del caso):} \guia{...}
+	\vspace{1.6cm}
+
+	\textbf{Qué pierdo al elegir esta opción:} \guia{...}
+	\vspace{0.8cm}
+\end{respuesta}
+
+% ---------------- Inciso b ----------------
+\inciso{b}{1,5/10} Dibuja los componentes de la opción que elegiste y cómo se comunican. Distingue con líneas distintas la comunicación síncrona de la asíncrona, e indica qué funciones del caso separas y cuáles dejas juntas.
+
+\begin{respuesta}[b.1 -- Diagrama de componentes y comunicación]
+	\guia{Reemplace el esqueleto por su diagrama. Use líneas continuas para comunicación sincrónica y discontinuas para asíncrona.}
+
+	\begin{center}
+		\begin{tikzpicture}[
+			comp/.style={draw=uteqBlue, fill=uteqBlue!6, rounded corners=2pt, minimum width=3cm, minimum height=0.9cm, align=center, font=\small},
+			sinc/.style={-{Stealth}, thick, uteqBlue},
+			asinc/.style={-{Stealth}, thick, dashed, uteqTeal}
+			]
+			\node[comp] (c1) {Componente 1};
+			\node[comp, right=1.6cm of c1] (c2) {Componente 2};
+			\node[comp, below=1.2cm of c1] (c3) {Componente 3};
+			\draw[sinc] (c1) -- node[above, font=\scriptsize]{protocolo} (c2);
+			\draw[asinc] (c1) -- node[left, font=\scriptsize]{evento} (c3);
+		\end{tikzpicture}
+	\end{center}
+\end{respuesta}
+
+\begin{respuesta}[b.2 -- Funciones separadas y funciones que quedan juntas]
+	\renewcommand{\arraystretch}{1.6}
+	\begin{tabularx}{\linewidth}{@{}L{4.2cm}L{2.6cm}Y@{}}
+		\toprule
+		\textbf{Función del caso} & \textbf{¿Separada o junta?} & \textbf{Con qué componente queda y por qué} \\
+		\midrule
+		Registro de lecturas & \guia{...} & \guia{...} \\
+		Cálculo de planillas & \guia{...} & \guia{...} \\
+		Cobro en línea & \guia{...} & \guia{...} \\
+		Notificaciones por SMS & \guia{...} & \guia{...} \\
+		Portal ciudadano & \guia{...} & \guia{...} \\
+		\bottomrule
+	\end{tabularx}
+	\renewcommand{\arraystretch}{1}
+\end{respuesta}
+
+% ---------------- Inciso c ----------------
+\inciso{c}{2,5/10} Para cada interacción decide si la comunicación será \textbf{síncrona} (REST o gRPC) o \textbf{asíncrona}. Si es asíncrona, indica si usarías una \textbf{cola de mensajes} (por ejemplo, RabbitMQ) o un \textbf{registro de eventos} (por ejemplo, Kafka). Explica qué pasa si el receptor está caído en ese momento y justifica cada decisión con un dato del caso.
+
+\begin{respuesta}[c.1 -- Síncrono o asíncrono en cada interacción]
+	{\small
+	\renewcommand{\arraystretch}{1.8}
+	\begin{tabularx}{\linewidth}{@{}L{3.1cm}L{1.9cm}L{2.1cm}L{2.6cm}Y@{}}
+		\toprule
+		\textbf{Interacción} & \textbf{Síncrona o asíncrona} & \textbf{Tecnología} & \textbf{Si el receptor está caído} & \textbf{Justificación con datos del caso} \\
+		\midrule
+		1. Un lecturista envía una lectura desde su tableta & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		2. El portal solicita el cobro a la pasarela de pagos & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		3. Un ciudadano consulta su deuda & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		4. Al confirmarse un pago, se envía el SMS y se actualiza la deuda & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		\bottomrule
+	\end{tabularx}
+	\renewcommand{\arraystretch}{1}
+	}
+\end{respuesta}
+
+\begin{respuesta}[c.2 -- ¿Cola de mensajes o registro de eventos?]
+	\textbf{Para las interacciones asíncronas elijo:} \guia{cola de mensajes / registro de eventos / ambos.}\\
+	\textbf{Justificación (orden de los mensajes, si hay que volver a leer eventos pasados, número de consumidores, costo de operación):} \guia{...}
+	\vspace{1.2cm}
+\end{respuesta}
+
+% ---------------- Inciso d ----------------
+\inciso{d}{1,75/10} Propón cómo empaquetar y levantar el sistema con \textbf{Docker y Docker Compose} en los 3 servidores disponibles. Indica qué contenedores tendrías (incluido el bróker de mensajes, si lo usas), cuáles comparten red y cuáles tienen volumen persistente, y en qué servidor iría cada grupo de contenedores. Justifica la distribución con dos problemas del caso: que el portal no afecte al envío de lecturas, y que al actualizar un servicio no se pierdan datos.
+
+\begin{respuesta}[d.1 -- Contenedores y su ubicación]
+	\renewcommand{\arraystretch}{1.6}
+	\begin{tabularx}{\linewidth}{@{}L{3.4cm}L{1.9cm}L{2.2cm}L{2.0cm}Y@{}}
+		\toprule
+		\textbf{Contenedor (servicio)} & \textbf{Servidor} & \textbf{Red(es)} & \textbf{Volumen} & \textbf{Por qué ahí} \\
+		\midrule
+		\guia{...} & \guia{S1/S2/S3} & \guia{...} & \guia{sí/no} & \guia{...} \\
+		\guia{...} & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		\guia{...} & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		\guia{...} & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		\bottomrule
+	\end{tabularx}
+	\renewcommand{\arraystretch}{1}
+	\guia{Agregue las filas que necesite.}
+\end{respuesta}
+
+\begin{respuesta}[d.2 -- Justificación]
+	\textbf{Cómo evito que el portal afecte al envío de lecturas:} \guia{...}
+	\vspace{0.8cm}
+
+	\textbf{Cómo actualizo un servicio sin perder datos:} \guia{...}
+	\vspace{0.8cm}
+\end{respuesta}
+
+% ---------------- Inciso e ----------------
+\inciso{e}{1,25/10, Unidad I} Cuando un lecturista pierde la señal durante 60 minutos, el sistema queda dividido en dos partes que no se comunican. Decide qué debe priorizar el sistema en ese momento: \textbf{seguir registrando lecturas}, aunque la sede central vea datos desactualizados (disponibilidad), o \textbf{rechazar registros} hasta que vuelva la conexión (consistencia). Justifica tu decisión con el modelo CAP. Explica cómo se pondrían de acuerdo los datos cuando vuelva la conexión, por ejemplo qué pasa si la lectura del mismo medidor se registró dos veces.
+
+\begin{respuesta}[e -- Decisión según el modelo CAP]
+	\textbf{Mi sistema prioriza:} \guia{disponibilidad (AP) / consistencia (CP).}\\
+	\textbf{Justificación con el modelo CAP y los datos del caso:} \guia{...}
+	\vspace{1.0cm}
+
+	\textbf{Cómo se reconcilian los datos al volver la conexión:} \guia{...}
+	\vspace{1.0cm}
+
+	\textbf{Cómo evito que una lectura quede registrada dos veces:} \guia{...}
+	\vspace{0.8cm}
+\end{respuesta}
+
+\end{document}
